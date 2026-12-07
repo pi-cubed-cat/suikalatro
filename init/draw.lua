@@ -68,10 +68,15 @@ function SuikaLatro.f.draw_ball(ball, x_pos, y_pos, size, id, suit, front, seal,
         if ball.body then angle = ball.body:getAngle() end
         love.graphics.setColor(color)
         love.graphics.circle("fill", x, y, t_r(size + 1))
+        
         if ball.flush_size then
             love.graphics.setColor(darken(lighten(G.C.SUITS[suit], ball.flush_size >= 5 - SuikaLatro.ff_count and 0.70 or 1), debuff and 0.3 or 0))
         else --indicator (won't be in a flush, and can be trans)
-            love.graphics.setColor(darken({1, 1, 1}, debuff and 0.3 or 0), SuikaLatro.drop_wait_time > 0.8 and 1 or 0.5)
+            if SuikaLatro.drop_wait_time < 1 then
+                love.graphics.setColor(darken(lighten(color, 0.5), debuff and 0.3 or 0))
+            else
+                love.graphics.setColor(darken({1, 1, 1}, debuff and 0.3 or 0))
+            end
         end
         love.graphics.circle("fill", x, y, t_r(size - 2))
         love.graphics.setColor(1, 1, 1, front == 'c_base' and 0.25 or front == 'm_mult' and 0.4 or front == 'm_wild' and 0.6 or 0.75)

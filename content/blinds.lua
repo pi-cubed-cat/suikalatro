@@ -603,15 +603,33 @@ SMODS.Blind {
 
         if context.suika_drop_card then
             G.E_MANAGER:add_event(Event({
-                trigger = 'after',
-                delay = 0.5,
+                --trigger = 'after',
+                --delay = 0.5,
                 func = function()
                     if G.hand.cards[1] then
-                        G.GAME.blind:wiggle()
-                        local selected_card = pseudorandom_element(G.hand.cards, 'suika_pineapple')
-                        draw_card(G.hand, G.discard, 100, 'down', false, selected_card)
-                        if #G.hand.cards == G.hand.config.card_limit or #G.hand.cards == G.hand.config.card_limit - 1 then
-                            draw_card(G.deck,G.hand, 100,'up', true)
+                        local valid_cards = {}
+                        for k,v in ipairs(G.hand.cards) do
+                            if not v.highlighted then
+                                valid_cards[#valid_cards+1] = v
+                            end
+                        end
+                        local selected_card = pseudorandom_element(valid_cards, 'suika_pineapple')
+                        if selected_card then
+                            G.GAME.blind:wiggle()
+                            draw_card(G.hand, G.discard, 100, 'down', false, selected_card)
+                            
+                            G.E_MANAGER:add_event(Event({
+                                trigger = 'after',
+                                delay = 1,
+                                func = function()
+                                    if G.hand.cards[1] then
+                                        if #G.hand.cards == G.hand.config.card_limit or #G.hand.cards == G.hand.config.card_limit - 1 then
+                                            G.FUNCS.draw_from_deck_to_hand()
+                                        end
+                                    end
+                                    return true
+                                end
+                            }))
                         end
 
                     end

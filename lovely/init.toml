@@ -18,6 +18,9 @@ or G.STATE == G.STATES.BLIND_SELECT
 or G.STATE == G.STATES.SELECTING_HAND then
   SuikaLatro.f.update(dt)
 end
+if self.STATE == self.STATES.MENU then
+  SuikaLatro.f.update_main_menu(dt)
+end
 """
 match_indent = true
 overwrite = false
@@ -38,6 +41,20 @@ or G.STATE == G.STATES.BLIND_SELECT
 or G.STATE == G.STATES.SELECTING_HAND then]]
 if SuikaLatro.world_T.y < 15 and G.STATE ~= G.STATES.MENU then
   SuikaLatro.f.draw()
+end
+"""
+match_indent = true
+overwrite = false
+
+# Game:draw
+[[patches]]
+[patches.pattern]
+target = "game.lua"
+position = "before"
+pattern = "if G.SPLASH_LOGO then"
+payload = """
+if self.STATE == self.STATES.MENU then
+  SuikaLatro.f.draw_main_menu()
 end
 """
 match_indent = true

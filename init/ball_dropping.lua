@@ -2,8 +2,34 @@
 -- DROPPING BALLS
 --+++++++++++++++++++++++++++++++++++++++++++++++++++++++++--
 
+local draw_from_deck_to_hand_ref = G.FUNCS.draw_from_deck_to_hand
+function G.FUNCS.draw_from_deck_to_hand(e)
+    draw_from_deck_to_hand_ref(e)
+    if G.STATE == G.STATES.DRAW_TO_HAND or G.STATE == G.STATES.SELECTING_HAND then
+        G.E_MANAGER:add_event(Event({
+            trigger = 'after',
+            delay = 0,
+            func = function()
+                if G.hand.cards[1] then
+                    local is_empty = true
+                    for k,v in ipairs(G.hand.cards) do
+                        if v.highlighted or v.ability.forced_selection then
+                            is_empty = false
+                        end
+                    end
+                    if is_empty then
+                        G.hand:add_to_highlighted(G.hand.cards[1])   
+                    end
+                end
+                return true
+            end
+        }))
+    end
+end
+
 function SuikaLatro.f.drop_ball()
-    if G.hand and G.hand.highlighted and #G.hand.highlighted == 1 and SuikaLatro.drop_wait_time > 0.8 then
+    if G.hand and G.hand.highlighted and #G.hand.highlighted == 1 and SuikaLatro.drop_wait_time > 1
+    and G.STATE == G.STATES.SELECTING_HAND then
         if G.hand.highlighted[1]:get_id() <= 3 
         or SMODS.has_enhancement(G.hand.highlighted[1], 'm_stone') then
             SuikaLatro.drop_wait_time = 0.2
@@ -44,6 +70,26 @@ function SuikaLatro.f.drop_ball()
                 return true
             end
         }))
+        
+        G.E_MANAGER:add_event(Event({
+            trigger = 'after',
+            delay = 0,
+            func = function()
+                if G.hand.cards[1] and G.STATE == G.STATES.SELECTING_HAND then
+                    local is_empty = true
+                    for k,v in ipairs(G.hand.cards) do
+                        if v.highlighted or v.ability.forced_selection then
+                            is_empty = false
+                        end
+                    end
+                    if is_empty then
+                        G.hand:add_to_highlighted(G.hand.cards[1])   
+                    end
+                end
+                return true
+            end
+        }))
+
     end
 end
 
@@ -62,3 +108,16 @@ SMODS.Keybind {
         SuikaLatro.f.drop_ball()
     end
 }
+
+function love.joystickpressed(joystick, button)
+   controller_drop_ball()
+end
+
+local joysticks = love.joystick.getJoysticks()
+SuikaLatro.joystick = joysticks[1]
+
+function controller_drop_ball()
+    if SuikaLatro.joystick:isGamepadDown('b') then
+        SuikaLatro.f.drop_ball()
+    end
+end

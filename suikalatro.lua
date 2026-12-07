@@ -20,6 +20,7 @@ SuikaLatro = {
         highrightwall = { invisible = true },
     },
     balls = {}, --dynamic objects
+    fake_balls = {}, --for main menu
     ball_sizefactor = 15,
     bounciness = 0.1,
     next_ball = nil,
@@ -76,6 +77,7 @@ assert(SMODS.load_file("utils/particles.lua"))()
 assert(SMODS.load_file("utils/poker_combo_utils.lua"))()
 assert(SMODS.load_file("utils/ball_utils.lua"))()
 assert(SMODS.load_file("utils/ball_hovering.lua"))()
+assert(SMODS.load_file("utils/remove_unlocks.lua"))()
 
 assert(SMODS.load_file("init/ball_front_loading.lua"))()
 assert(SMODS.load_file("init/static_objects_definitions.lua"))()

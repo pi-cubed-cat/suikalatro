@@ -19,15 +19,22 @@ function SuikaLatro.f.update(dt)
 
     SuikaLatro.f.particles_update(dt)
 
+    local joysticks = love.joystick.getJoysticks()
+    SuikaLatro.joystick = joysticks[1]
+
+    G.hand.config.sort = 'nothing lol' -- disables cards from being sorted by rank
+
     --if not G.STATE == G.STATES.GAME_OVER then SuikaLatro.world:update(dt) end
     local size_offset = SuikaLatro.next_ball and (SuikaLatro.next_ball.facing == 'back' and 20 or get_size(SuikaLatro.next_ball.base.id, SuikaLatro.next_ball.config.center.key == 'm_stone')) or 20
-    if love.keyboard.isDown(suika_mod_path.config.controls.cursor_left) or love.keyboard.isDown(suika_mod_path.config.controls.cursor_left_alt) then
+    if love.keyboard.isDown(suika_mod_path.config.controls.cursor_left) or love.keyboard.isDown(suika_mod_path.config.controls.cursor_left_alt) 
+    or (SuikaLatro.joystick and SuikaLatro.joystick:isGamepadDown("leftshoulder")) then
         SuikaLatro.indicator.x = SuikaLatro.indicator.x - 200 * dt
         if SuikaLatro.walls.leftwall.body:getX() + size_offset + 12 > SuikaLatro.indicator.x then
             SuikaLatro.indicator.x = SuikaLatro.walls.leftwall.body:getX() + size_offset + 12
         end
     end
-    if love.keyboard.isDown(suika_mod_path.config.controls.cursor_right) or love.keyboard.isDown(suika_mod_path.config.controls.cursor_right_alt) then
+    if love.keyboard.isDown(suika_mod_path.config.controls.cursor_right) or love.keyboard.isDown(suika_mod_path.config.controls.cursor_right_alt) 
+    or (SuikaLatro.joystick and SuikaLatro.joystick:isGamepadDown("rightshoulder")) then
         SuikaLatro.indicator.x = SuikaLatro.indicator.x + 200 * dt
         if SuikaLatro.walls.rightwall.body:getX() - size_offset - 12 < SuikaLatro.indicator.x then
             SuikaLatro.indicator.x = SuikaLatro.walls.rightwall.body:getX() - size_offset - 12
